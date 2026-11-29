@@ -105,6 +105,7 @@ registers:
 | `fields` | Empty | Named bit ranges |
 | `count` | `1` | Number of array elements |
 | `stride` | Unset | Bytes between array elements |
+| `selector` | Unset | Field that selects the instance of a [banked array](#create-a-banked-register-array), as `REGISTER.FIELD` |
 | `registers` | Empty | Child registers in a group |
 
 Use explicit offsets when software compatibility matters. Omitting an offset
@@ -207,6 +208,64 @@ registers:
 ```
 
 Child offsets are relative to the group instance.
+
+## Create a banked register array
+
+A register array normally gives every instance its own address. With many
+instances this uses a large address range. A banked array uses the address
+range of one instance. A selector field chooses the instance that software
+reads and writes.
+
+Add `selector` to the array and name the selector field as `REGISTER.FIELD`.
+
+```yaml
+registers:
+  - name: CHANNEL_SEL
+    offset: 0x00
+    fields:
+      - name: INDEX
+        bits: '[3:0]'
+        access: read-write
+  - name: CHANNEL
+    offset: 0x40
+    count: 12
+    stride: 16
+    selector: CHANNEL_SEL.INDEX
+    registers:
+      - name: GAIN
+        offset: 0
+      - name: STATUS
+        offset: 4
+        access: read-only
+```
+
+This describes twelve channels, but the array occupies only 16 bytes, from
+`0x40` to `0x4F`. Software writes a channel number to `CHANNEL_SEL.INDEX` and
+then accesses `GAIN` at `0x40` and `STATUS` at `0x44` of that channel. The
+hardware sees all twelve instances at the same time.
+
+Rules:
+
+- `selector` is valid only on a register with `count` greater than 1. The array
+  must not be inside another array.
+- The selector register is a plain register in the same address block. It is
+  not an array and not inside a group.
+- The selector field is `read-write` and wide enough for `count - 1`.
+- `stride` is the size of the one address window. All registers of an instance
+  must fit in it.
+- When the selector value is `count` or more, no instance is selected. Reads
+  return 0 and writes are ignored.
+- Several arrays can use the same selector field.
+
+An access needs two bus transfers: one to set the selector and one to access
+the register. Software must make sure that nothing changes the selector between
+them.
+
+The IP core must declare `apiVersion: "1.4"` or newer when one of its memory
+maps uses `selector`; see
+[File format versions](ip_spec.md#file-format-versions).
+
+A complete example is `examples/banked_channels/`.
 
 ## Detect a field change
 

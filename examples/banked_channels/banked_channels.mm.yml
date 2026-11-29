@@ -1,0 +1,80 @@
+- name: CSR_MAP
+  description: ADC front-end control with banked per-channel registers
+  addressBlocks:
+    - name: REGS
+      baseAddress: 0x0000
+      usage: register
+      defaultRegWidth: 32
+      registers:
+        - name: CONTROL
+          offset: 0x00
+          description: Global control
+          fields:
+            - name: ENABLE
+              bits: '[0:0]'
+              access: read-write
+              description: Enable sampling on all channels
+
+        - name: CHANNEL_SEL
+          offset: 0x04
+          description: Selects the channel that the CHANNEL window shows
+          fields:
+            - name: INDEX
+              bits: '[3:0]'
+              access: read-write
+              description: Channel number (0 to 15) accessed through CHANNEL
+
+        - name: CHANNEL
+          offset: 0x10
+          description: >
+            Per-channel registers. Sixteen instances share the window
+            0x10 to 0x1F; CHANNEL_SEL.INDEX chooses the instance.
+          count: 16
+          stride: 16
+          selector: CHANNEL_SEL.INDEX
+          registers:
+            - name: CONFIG
+              offset: 0
+              description: Channel configuration
+              fields:
+                - name: GAIN
+                  bits: '[3:0]'
+                  access: read-write
+                  description: Input gain setting
+                - name: OFFSET
+                  bits: '[15:8]'
+                  access: read-write
+                  description: DC offset trim
+            - name: THRESHOLD
+              offset: 4
+              description: Trigger threshold
+              fields:
+                - name: VALUE
+                  bits: '[15:0]'
+                  access: read-write
+                  description: Trigger threshold value
+            - name: SAMPLE
+              offset: 8
+              description: Last sample of the channel
+              fields:
+                - name: VALUE
+                  bits: '[15:0]'
+                  access: read-only
+                  description: Last converted sample (hardware-driven)
+            - name: FLAGS
+              offset: 12
+              description: Per-channel event flags (write 1 to clear)
+              fields:
+                - name: TRIGGERED
+                  bits: '[0:0]'
+                  access: read-write-1-to-clear
+                  description: The sample crossed the threshold
+
+        - name: STATUS
+          offset: 0x20
+          description: Global status (hardware-driven)
+          fields:
+            - name: READY
+              bits: '[0:0]'
+              access: read-only
+              description: The converter is ready

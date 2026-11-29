@@ -76,6 +76,7 @@ YAML. IPCraft for VS Code adds visual editors on top of the same schemas.
 | `examples/data_inspector/` | Reusable decode and transform recipes |
 | `examples/packet_formats/` | Stream packet formats, a binding, resolved JSON and conformance vectors |
 | `examples/daq_controller/` | A data-acquisition controller |
+| `examples/banked_channels/` | A banked register array: sixteen channels behind one selector-chosen address window |
 | `examples/multi_interface_accelerator/` | Several interfaces and clock domains |
 | `examples/system_controller/` | A larger system-level IP core |
 | `examples/xcvr_loopback/` | A project-local custom bus definition |

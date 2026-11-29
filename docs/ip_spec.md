@@ -50,6 +50,7 @@ it.
 | `1.1` | Bus interfaces use contracts. Avalon-MM active-low ports such as `read_n` are now a polarity of one port, set with `portPolarityOverrides`. New fields: `portPolarityOverrides`, `portNameOverrides`, and `interfaceProperties`. See [Bus Interface Conformance](bus-interface-conformance.md). |
 | `1.2` | Port field metadata. New fields: `fields` on `ports` and conduit ports, and `portFields` on bus interfaces (see [Describe the fields of a port](#describe-the-fields-of-a-port)). |
 | `1.3` | Version scheme, version references and packet formats. New fields: `vlnv.versionScheme`, which says how `vlnv.version` is structured (see [Choose a version scheme](#choose-a-version-scheme)); `$version` reset values and `versionHistory` in the memory maps of the core (see [Version references](memory_map_spec.md#refer-to-the-ip-version)); and `packetFormatRef` on bus interfaces of a streaming bus type (see [Assign a packet format](#assign-a-packet-format)). |
+| `1.4` | Banked register arrays. New field: `selector` on a register array in the memory maps of the core (see [Create a banked register array](memory_map_spec.md#create-a-banked-register-array)). |
 
 Rules for tools:
 
