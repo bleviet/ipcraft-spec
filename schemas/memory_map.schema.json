@@ -314,6 +314,20 @@
             "default": null,
             "description": "Array replication stride",
             "title": "Stride"
+          },
+          "selector": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*\\.[A-Za-z_][A-Za-z0-9_]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Makes a register array banked. Names a read-write field as REGISTER.FIELD; the register is a plain register in the same address block. The array then occupies one stride at its offset, and the field value selects the instance that software reads and writes. A value of count or more selects no instance: reads return 0 and writes are ignored. Valid only on a register with count greater than 1 that is not inside another array. Requires apiVersion 1.4 in the IP core.",
+            "title": "Selector"
           }
         },
         "required": [
