@@ -265,6 +265,8 @@ The IP core must declare `apiVersion: "1.4"` or newer when one of its memory
 maps uses `selector`; see
 [File format versions](ip_spec.md#file-format-versions).
 
+A complete example is `examples/banked_channels/`.
+
 ## Detect a field change
 
 `monitorChangeOf` creates a sticky change flag without requiring an external
