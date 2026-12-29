@@ -145,6 +145,7 @@ AXI4_FULL:
     width: 3
     direction: out
     presence: optional
+    producerPresence: required
     role: control
     widthPolicy: fixed
   - name: AWLEN
@@ -197,6 +198,7 @@ AXI4_FULL:
     width: 1
     direction: out
     presence: optional
+    producerPresence: required
     role: control
     widthPolicy: fixed
   - name: WVALID
@@ -263,6 +265,7 @@ AXI4_FULL:
     width: 3
     direction: out
     presence: optional
+    producerPresence: required
     role: control
     widthPolicy: fixed
   - name: ARLEN

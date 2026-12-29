@@ -50,6 +50,7 @@ A version-1 contract has these parts:
 | `constraints`                   | The rules. Each rule has a stable rule ID and structured operands.             |
 | Port `role`                     | The function of the port, for example `control` or `byteQualifier`.            |
 | Port `presence`                 | `required` or `optional`.                                                      |
+| Port `producerPresence`         | The `presence` for the producer mode, if different. Refer to section 1.5.      |
 | Port `widthPolicy`              | `root`, `derived`, or `fixed`. Refer to section 2.                             |
 | Port `derivedWidth`             | The calculation for a derived width. Only derived ports have it.               |
 | Port `overrideConstraintRuleId` | The rule ID that checks an override of this port. Refer to section 1.2.        |
@@ -83,6 +84,35 @@ IPCraft matches aliases with these rules:
 2. A full VLNV alias must match the vendor, the library, and the name exactly.
 3. The version must match exactly. The only exception is an alias that
    declares `version: '*'`. This alias matches all versions.
+
+### 1.5 Presence for each mode
+
+Some protocols have different rules for the two sides of an interface. The
+Arm AXI specification (IHI 0022E, section A10.3) says that an AXI4 master must
+have `AWPROT`, but that a slave can omit it.
+
+- `presence` applies to the two modes.
+- `producerPresence` replaces `presence` in the producer mode. A port declares
+  it only when the producer has a different rule.
+
+```yaml
+- name: AWPROT
+  direction: out
+  presence: optional
+  producerPresence: required
+```
+
+These ports of the built-in bus definitions are required for a master and
+optional for a slave:
+
+| Bus type  | Ports                       |
+| --------- | --------------------------- |
+| AXI4-Lite | `AWPROT`, `ARPROT`          |
+| AXI4 Full | `AWPROT`, `ARPROT`, `WLAST` |
+
+A master that does not use a channel must list the ports of that channel in
+`absentPorts`. For example, a read-only AXI4 master lists `AWPROT` and `WLAST`
+together with the other write ports.
 
 ## 2. Width policies
 

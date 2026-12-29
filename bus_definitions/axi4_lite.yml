@@ -87,6 +87,7 @@ AXI4_LITE:
     width: 3
     direction: out
     presence: optional
+    producerPresence: required
     role: control
     widthPolicy: fixed
   - name: WDATA
@@ -157,6 +158,7 @@ AXI4_LITE:
     width: 3
     direction: out
     presence: optional
+    producerPresence: required
     role: control
     widthPolicy: fixed
   - name: RDATA
