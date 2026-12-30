@@ -50,6 +50,7 @@ A version-1 contract has these parts:
 | `constraints`                   | The rules. Each rule has a stable rule ID and structured operands.             |
 | Port `role`                     | The function of the port, for example `control` or `byteQualifier`.            |
 | Port `presence`                 | `required` or `optional`.                                                      |
+| Port `producerPresence`         | The `presence` for the producer mode, if different. Refer to section 1.5.      |
 | Port `widthPolicy`              | `root`, `derived`, or `fixed`. Refer to section 2.                             |
 | Port `derivedWidth`             | The calculation for a derived width. Only derived ports have it.               |
 | Port `overrideConstraintRuleId` | The rule ID that checks an override of this port. Refer to section 1.2.        |
@@ -83,6 +84,35 @@ IPCraft matches aliases with these rules:
 2. A full VLNV alias must match the vendor, the library, and the name exactly.
 3. The version must match exactly. The only exception is an alias that
    declares `version: '*'`. This alias matches all versions.
+
+### 1.5 Presence for each mode
+
+Some protocols have different rules for the two sides of an interface. The
+Arm AXI specification (IHI 0022E, section A10.3) says that an AXI4 master must
+have `AWPROT`, but that a slave can omit it.
+
+- `presence` applies to the two modes.
+- `producerPresence` replaces `presence` in the producer mode. A port declares
+  it only when the producer has a different rule.
+
+```yaml
+- name: AWPROT
+  direction: out
+  presence: optional
+  producerPresence: required
+```
+
+These ports of the built-in bus definitions are required for a master and
+optional for a slave:
+
+| Bus type  | Ports                       |
+| --------- | --------------------------- |
+| AXI4-Lite | `AWPROT`, `ARPROT`          |
+| AXI4 Full | `AWPROT`, `ARPROT`, `WLAST` |
+
+A master that does not use a channel must list the ports of that channel in
+`absentPorts`. For example, a read-only AXI4 master lists `AWPROT` and `WLAST`
+together with the other write ports.
 
 ## 2. Width policies
 
@@ -238,7 +268,44 @@ busInterfaces:
 - If `channel` is enabled and `maxChannel` is not set, IPCraft calculates
   `maxChannel = 2^channelWidth - 1`.
 
-## 6. Interfaces that use parameters
+## 6. Avalon-MM pending transactions
+
+### 6.1 Properties
+
+An Avalon-MM interface can start a transaction before the last one is
+complete. Two properties give the maximum number of these transactions:
+
+| Property                          | Meaning                                                |
+| --------------------------------- | ------------------------------------------------------ |
+| `maximumPendingReadTransactions`  | The number of reads that can wait for their data.      |
+| `maximumPendingWriteTransactions` | The number of writes that can wait for their response. |
+
+Each value is an integer. The minimum is 0.
+
+### 6.2 Example
+
+This master sends a maximum of 32 reads before the first data arrives:
+
+```yaml
+busInterfaces:
+  - name: memory
+    type: ipcraft:busif:avalon_mm:1.0
+    mode: master
+    useOptionalPorts: [address, read, readdata, readdatavalid, waitrequest]
+    interfaceProperties:
+      maximumPendingReadTransactions: 32
+```
+
+### 6.3 Default values
+
+The contract does not declare default values. If a property is not set, the
+`_hw.tcl` exporter does this:
+
+- It writes `maximumPendingReadTransactions 1` if the interface has the
+  `readdatavalid` port. If not, it writes `maximumPendingReadTransactions 0`.
+- It does not write `maximumPendingWriteTransactions`.
+
+## 7. Interfaces that use parameters
 
 A root width or an interface property can refer to an IP parameter. In this
 case, the validator does these checks for each rule:
@@ -280,9 +347,9 @@ data layout rule (section 5.1). For example, `DATA_WIDTH = 16` with
 `SYMBOLS_PER_BEAT = 4` gives 8 x 4 = 32, which is not 16. Thus, the
 validator reports an error for this interface.
 
-## 7. Vendor import and export
+## 8. Vendor import and export
 
-### 7.1 Platform Designer (`_hw.tcl`)
+### 8.1 Platform Designer (`_hw.tcl`)
 
 The `_hw.tcl` importer and exporter map these Avalon-ST properties:
 
@@ -294,7 +361,19 @@ The `_hw.tcl` importer and exporter map these Avalon-ST properties:
 | `maxChannel`                 | `interfaceProperties.maxChannel`        |
 | `firstSymbolInHighOrderBits` | `endianness`                            |
 
-### 7.2 IP-XACT
+They map these Avalon-MM properties:
+
+| Platform Designer property        | IPCraft field                                         |
+| --------------------------------- | ----------------------------------------------------- |
+| `maximumPendingReadTransactions`  | `interfaceProperties.maximumPendingReadTransactions`  |
+| `maximumPendingWriteTransactions` | `interfaceProperties.maximumPendingWriteTransactions` |
+
+A Tcl file can calculate a value, for example with
+`[get_parameter_value DEPTH]`. The importer does not import such a value. It
+reports a warning. If the file also sets a number for the same property, the
+importer uses this number.
+
+### 8.2 IP-XACT
 
 The IP-XACT exporter writes a copy of the interface properties and the
 endianness in the namespace `urn:ipcraft:interface-contract:1`.
@@ -303,7 +382,7 @@ When the importer reads a file, it compares this copy with the standard
 IP-XACT parameters. If the two do not agree, IPCraft reports a blocking
 conflict. It does not select one of the two values.
 
-## 8. Rule IDs of the built-in contracts
+## 9. Rule IDs of the built-in contracts
 
 | Contract    | Error rules                                                                                                                    | Warning rules               |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |

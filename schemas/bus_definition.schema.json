@@ -429,6 +429,10 @@
         },
         "direction": { "enum": ["in", "out"] },
         "presence": { "enum": ["required", "optional"] },
+        "producerPresence": {
+          "enum": ["required", "optional"],
+          "description": "Presence of the port in the producer mode of the contract, when it differs from presence. For example, an AXI4 master must have AWPROT, but a slave can omit it."
+        },
         "role": { "$ref": "#/$defs/NonEmptyString" },
         "polarity": { "$ref": "#/$defs/PortPolarity" },
         "widthPolicy": { "enum": ["root", "derived", "fixed"] },
